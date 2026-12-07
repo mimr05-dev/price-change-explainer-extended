@@ -64,7 +64,9 @@ for MOTOR 120W effective 1 January 2027 with a reason; approve it as `manager@`;
 **Troubleshooting:** *page does not open*: the console window prints the address; open it. *Key rejected*:
 Administration, test the key again; explanations still work without AI (built by the program). *Port in use*: the
 launcher picks the next free port. *Folder not accepted*: the SAP folder must hold `SAP_EXPORT_COSTED_BOM.csv` and
-the other downloads; the company folder must hold `price_lists` and `Old Product Bom`.
+the other downloads; the company folder must hold `price_lists` and `Old Product Bom`. *Error 206, the filename
+or extension is too long* (during install): keep the default install folder; a deep folder makes the paths of the
+app's files longer than the 260 characters Windows allows.
 
 ## Run as a server (operator)
 From a clean checkout, with Docker:

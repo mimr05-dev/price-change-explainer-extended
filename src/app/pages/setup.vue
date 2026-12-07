@@ -1,7 +1,14 @@
 <script setup lang="ts">
-const { data: st } = await useFetch<{ needed: boolean, local: boolean, key?: string, model?: string, exportsDir?: string, companyDir?: string }>('/api/setup/status')
-if (st.value && !st.value.needed) await navigateTo('/login')
-const f = reactive({ name: '', email: '', password: '', LLM_API_KEY: '', LLM_MODEL: st.value?.model || '', EXPORTS_DIR: st.value?.exportsDir || '', COMPANY_DIR: st.value?.companyDir || '', useSample: false })
+// asked from the browser, because only a request from the browser on this computer counts as local
+const st = ref<{ needed: boolean, local: boolean, key?: string, model?: string, exportsDir?: string, companyDir?: string } | null>(null)
+const f = reactive({ name: '', email: '', password: '', LLM_API_KEY: '', LLM_MODEL: '', EXPORTS_DIR: '', COMPANY_DIR: '', useSample: false })
+onMounted(async () => {
+  st.value = await $fetch('/api/setup/status')
+  if (!st.value.needed) return navigateTo('/login')
+  f.LLM_MODEL = st.value.model || ''
+  f.EXPORTS_DIR = st.value.exportsDir || ''
+  f.COMPANY_DIR = st.value.companyDir || ''
+})
 const keyMsg = ref('')
 const keyOk = ref(false)
 const error = ref('')
@@ -27,7 +34,8 @@ async function save() {
 <template>
   <div>
     <h1>First-time setup</h1>
-    <div v-if="st && !st.local" class="card err" role="alert">Setup can only be done on the server itself (http://127.0.0.1). For a server, use <code>npm run create-admin</code>.</div>
+    <p v-if="!st" role="status">Loading…</p>
+    <div v-else-if="!st.local" class="card err" role="alert">Setup can only be done on the server itself (http://127.0.0.1). For a server, use <code>npm run create-admin</code>.</div>
     <form v-else class="card" novalidate @submit.prevent="save">
       <h2>AI service key</h2>
       <label for="key">Your AI key (your AI account is charged)</label>
