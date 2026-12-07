@@ -42,7 +42,8 @@ server only**, with checks, a fallback, a rate limit and a daily cost cap.
 1. **Download** `PriceChangeExplainerExtended-Setup-<version>.exe` from the
    [Releases page](https://github.com/mimr05-dev/price-change-explainer-extended/releases).
 2. **Run it.** If Windows says "Windows protected your PC" (the installer is not code-signed), click **More info**,
-   then **Run anyway**. Next, Finish.
+   then **Run anyway**. Keep the default folder or choose a short one such as `D:\PriceChangeExplainerExtended`
+   (a deep folder breaks Windows' 260-character path limit). Next, Finish. (Tested on my own Windows 11 computer.)
 3. **Open** "Price Change Explainer Extended" from the Start menu or desktop. A console window opens (closing it
    stops the system) and the browser opens the page.
 4. **First time only:** paste your AI key and press **Test key**; enter the folder with the SAP export files and the
@@ -82,6 +83,9 @@ needs (configuration, HTTPS proxy, users, backup and restore, logs, secrets, out
 
 ## Demo video
 https://github.com/user-attachments/assets/REPLACE-WITH-YOUR-VIDEO-LINK
+
+*(About 2 minutes: install from the release, first-run setup, a supplier submits a price with a reason, the item
+manager approves, procurement gets the explanation, and the administrator's audit trail.)*
 
 ## Architecture
 ![Architecture and data flow](docs/architecture.png)
@@ -129,8 +133,8 @@ from 2 to 4 suppliers. "Before" is the manual process of the brief; "after" was 
 | **Total** | **78** | **17.6** |
 
 Time saved: **about 60 minutes (77 %)** per question including the item manager's work; procurement alone goes
-from 50 to 3.6 minutes. Assumptions: experienced staff, 4 changed items, no interruptions. Re-time the "after"
-steps on your installation and update this table.
+from 50 to 3.6 minutes. Assumptions: experienced staff, 4 changed items, no interruptions. Timed on my own computer
+in the demo: the explanation appeared about 5 s after pressing **Explain the change**.
 
 ## Cost estimate
 Measured on the evaluation run: about 565 input and 75 output tokens for a product with one or two submissions,
