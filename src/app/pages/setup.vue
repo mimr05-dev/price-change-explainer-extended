@@ -3,11 +3,12 @@
 const st = ref<{ needed: boolean, local: boolean, key?: string, model?: string, exportsDir?: string, companyDir?: string } | null>(null)
 const f = reactive({ name: '', email: '', password: '', LLM_API_KEY: '', LLM_MODEL: '', EXPORTS_DIR: '', COMPANY_DIR: '', useSample: false })
 onMounted(async () => {
-  st.value = await $fetch('/api/setup/status')
-  if (!st.value.needed) return navigateTo('/login')
-  f.LLM_MODEL = st.value.model || ''
-  f.EXPORTS_DIR = st.value.exportsDir || ''
-  f.COMPANY_DIR = st.value.companyDir || ''
+  const status = await $fetch<NonNullable<typeof st.value>>('/api/setup/status')
+  st.value = status
+  if (!status.needed) return navigateTo('/login')
+  f.LLM_MODEL = status.model || ''
+  f.EXPORTS_DIR = status.exportsDir || ''
+  f.COMPANY_DIR = status.companyDir || ''
 })
 const keyMsg = ref('')
 const keyOk = ref(false)
