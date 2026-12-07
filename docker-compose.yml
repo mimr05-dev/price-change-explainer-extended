@@ -1,0 +1,21 @@
+# docker compose up --build   (from a clean checkout; settings come from .env, see .env.example)
+services:
+  app:
+    build: .
+    env_file: .env
+    environment:
+      HOST: 0.0.0.0
+      DATA_DIR: /data
+      SETTINGS_DIR: /data
+      EXPORTS_DIR: /legacy/exports
+      COMPANY_DIR: /legacy/company_files
+    ports:
+      - "127.0.0.1:${PORT:-3000}:3000"   # put the HTTPS reverse proxy in front; see docs/runbook.md
+    volumes:
+      - appdata:/data
+      - ${LEGACY_EXPORTS:-./sample_data/exports}:/legacy/exports:ro
+      - ${LEGACY_COMPANY:-./sample_data/company_files}:/legacy/company_files:ro
+    restart: unless-stopped
+    stop_grace_period: 20s
+volumes:
+  appdata:

@@ -1,0 +1,27 @@
+digraph G {
+  rankdir=LR; fontname="Helvetica"; node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11]; edge [fontname="Helvetica", fontsize=9];
+  subgraph cluster_legacy { label="LEGACY SAP (unchanged; we never connect to its database)"; style=filled; color="#f1f1f1";
+    sapdb [label="Mock SAP\n(SQL Server, display only)", fillcolor="#e0e0e0"];
+    exp [label="exports/ (read only)\nSAP_EXPORT_COSTED_BOM.csv\nSAP_EXPORT_PRICE_CONDITIONS.csv\nSAP_EXPORT_BOM.csv\nSE16_MARA / LFA1 / TCURR.txt", fillcolor="#ffffff"];
+    co [label="company_files/ (read only)\nprice_lists/*.xlsx (4-decimal prices)\nOld Product Bom/*.xlsx (last year)", fillcolor="#ffffff"];
+    sapdb -> exp [label="EXPORT screen"];
+  }
+  subgraph cluster_new { label="NEW: Nuxt 4 app (Node 22) - one process, production build"; style=filled; color="#e8efff";
+    imp [label="Import job (re-runnable)\nserver/lib/importer.mjs\nre-costing must reproduce SAP\nunknown suppliers/items flagged", fillcolor="#ffffff"];
+    db [label="SQLite (own database)\nlegacy_* copy, users, submissions,\naudit_log (append only), ai_calls,\nnotifications (simulated e-mail)", shape=cylinder, fillcolor="#ffffff"];
+    api [label="Server routes (server/api)\nsession + role check on every route,\nzod validation, rate limits,\nsecurity headers, JSON logs", fillcolor="#ffffff"];
+    pages [label="Pages (app/pages)\nsign-in, supplier form + history,\napprovals, administration,\nprocurement", fillcolor="#ffffff"];
+    rc [label="Re-costing + comparison\nserver/utils/recost.ts\n(last year / SAP today / re-costed)", fillcolor="#ffffff"];
+    ai [label="AI explanation (server only)\nserver/utils/ai.ts + prompts/explain_v1\nchecks ids & numbers, fallback,\ntimeouts, rate limit, cost cap", fillcolor="#fff4d6"];
+    csv [label="SAP_PRICE_UPDATE_<date>.csv\n(approved prices)", shape=note, fillcolor="#ffffff"];
+    imp -> db; api -> db; pages -> api; api -> rc -> ai; rc -> db; api -> csv [label="item manager\ndownloads"];
+  }
+  sup [label="Supplier", shape=ellipse, fillcolor="#e3f7e3"]; mgr [label="Item manager", shape=ellipse, fillcolor="#e3f7e3"];
+  pro [label="Procurement", shape=ellipse, fillcolor="#e3f7e3"]; llm [label="AI service\n(OpenAI-compatible)", shape=ellipse, fillcolor="#fde2e2"];
+  exp -> imp [label="read"]; co -> imp [label="read"];
+  sup -> pages [label="submit price + reason"]; mgr -> pages [label="approve / reject"]; pro -> pages [label="why did it change?"];
+  ai -> llm [label="minimal facts"]; llm -> ai [label="JSON"];
+  csv -> mgr [style=dashed]; mgr -> sapdb [style=dashed, label="enters approved prices\nin SAP (ME12) by hand"];
+  { rank=same; csv; }
+  label="Keeping SAP in step: approved price -> export file -> item manager keys it into SAP -> SAP EXPORT -> re-import -> Approvals page shows 'in SAP'"; labelloc=b;
+}

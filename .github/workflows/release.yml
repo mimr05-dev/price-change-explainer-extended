@@ -1,0 +1,45 @@
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  windows-installer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build (Windows build of the native SQLite module)
+        working-directory: src
+        run: |
+          npm ci
+          npm run build
+          npm test
+          npm prune --omit=dev
+        env:
+          LLM_PROVIDER: stub
+      - name: Bundle the Node.js runtime and the app
+        shell: pwsh
+        run: |
+          $v = node -p "process.version"
+          Invoke-WebRequest "https://nodejs.org/dist/$v/win-x64/node.exe" -OutFile installer/node.exe
+          New-Item -ItemType Directory -Force stage/app/src | Out-Null
+          Copy-Item -Recurse src/.output, src/node_modules, src/scripts, src/package.json stage/app/src/
+          New-Item -ItemType Directory -Force stage/app/src/server | Out-Null
+          Copy-Item -Recurse src/server/lib stage/app/src/server/
+          Copy-Item -Recurse sample_data stage/app/
+          Remove-Item stage/app/sample_data/make_sample.py
+          New-Item -ItemType Directory -Force stage/node | Out-Null
+          Move-Item installer/node.exe stage/node/node.exe
+      - name: Build installer
+        shell: pwsh
+        run: |
+          $v = "${{ github.ref_name }}".TrimStart("v")
+          choco install innosetup -y --no-progress
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "/DAppVersion=$v" installer\pcx.iss
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/PriceChangeExplainerExtended-Setup-*.exe
