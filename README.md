@@ -82,7 +82,11 @@ needs (configuration, HTTPS proxy, users, backup and restore, logs, secrets, out
 [docs/runbook.md](docs/runbook.md).
 
 ## Demo video
-https://github.com/user-attachments/assets/REPLACE-WITH-YOUR-VIDEO-LINK
+
+
+https://github.com/user-attachments/assets/22a5b0b0-605d-4ca3-80f9-29d628c037a2
+
+
 
 *(About 2 minutes: install from the release, first-run setup, a supplier submits a price with a reason, the item
 manager approves, procurement gets the explanation, and the administrator's audit trail.)*
